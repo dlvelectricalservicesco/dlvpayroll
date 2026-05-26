@@ -29,6 +29,15 @@
             .no-print { display: none !important; }
             .md\:ml-64 { margin-left: 0 !important; }
             .min-w-\[6000px\] { min-width: 100% !important; }
+            .min-w-\[1600px\] { min-width: 100% !important; }
+            .min-w-\[1800px\] { min-width: 100% !important; }
+            .overflow-x-auto { overflow-x: visible !important; }
+            .custom-scrollbar::-webkit-scrollbar { display: none !important; }
+            body { overflow-x: visible !important; }
+            table { width: 100% !important; table-layout: auto !important; }
+            tr { page-break-inside: avoid !important; }
+            thead { display: table-header-group !important; }
+            tbody { display: table-row-group !important; }
         }
     </style>
 </head>
@@ -364,9 +373,18 @@
             refreshUI();
         };
 
+        function getEmployeeStatus(emp) {
+            const raw = emp.status;
+            if (raw === undefined || raw === null || raw === '') {
+                console.warn(`Employee ${emp.name || emp.id} has no status field — defaulting to active.`);
+                return 'active';
+            }
+            return String(raw).toLowerCase().trim();
+        }
+
         function refreshUI() {
-            const activeEmps = state.employees.filter(e => (e.status || 'active') === 'active');
-            const inactiveEmps = state.employees.filter(e => (e.status || 'active') !== 'active');
+            const activeEmps = state.employees.filter(e => getEmployeeStatus(e) === 'active');
+            const inactiveEmps = state.employees.filter(e => getEmployeeStatus(e) !== 'active');
 
             if(state.activeSection === 'dashboard') renderDashboard();
             if(state.activeSection === 'attendance') renderAttendance(activeEmps);
@@ -386,7 +404,7 @@
         }
 
         function renderDashboard() {
-            const activeEmps = state.employees.filter(e => (e.status || 'active') === 'active');
+            const activeEmps = state.employees.filter(e => getEmployeeStatus(e) === 'active');
             renderPayroll(activeEmps, true); 
         }
 
@@ -551,7 +569,7 @@
             );
 
             grid.innerHTML = filtered.map(e => {
-                const status = e.status || 'active';
+                const status = getEmployeeStatus(e);
                 const statusClass = `status-badge-${status}`;
                 return `
                 <div class="profile-card bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-6 relative overflow-hidden">
