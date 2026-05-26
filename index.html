@@ -442,10 +442,10 @@
         window.renderPayroll = (activeEmps, updateOnlyStats = false) => {
             const days = getCycleDays(state.currentCycle);
             const body = document.getElementById('payrollTableBody');
-            if(!updateOnlyStats) body.innerHTML = '';
             
             let grandTotal = 0;
             let totalLateDeduction = 0;
+            let rowsHtml = '';
 
             activeEmps.forEach(emp => {
                 let rD=0, rP=0, rOT=0, rOTP=0, sunD=0, sunP=0, sunOT=0, sunOTP=0, sD=0, sP=0, sOT=0, sOTP=0, hD=0, hP=0;
@@ -513,7 +513,7 @@
                 totalLateDeduction += tardinessDed;
 
                 if(!updateOnlyStats) {
-                    body.innerHTML += `
+                    rowsHtml += `
                         <tr>
                             <td class="px-8 py-4 table-sticky-col font-black text-slate-700">${emp.name}</td>
                             <td class="px-6 py-4 text-center border-r font-bold">₱${dR}</td>
@@ -532,6 +532,9 @@
                     `;
                 }
             });
+            if(!updateOnlyStats) {
+                body.innerHTML = rowsHtml;
+            }
             document.getElementById('stat-payroll-dash').innerText = `₱ ${grandTotal.toLocaleString()}`;
             document.getElementById('stat-late-dash').innerText = `₱ ${totalLateDeduction.toLocaleString()}`;
         };
